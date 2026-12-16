@@ -191,5 +191,57 @@ def get_flows(fund: str = "") -> str:
                        "note": "daily trimmed to most recent 90 days per fund; events = large executions (|USD|>=1M) at minute-level"})
 
 
+@mcp.tool()
+def get_btc_lending(protocol: str = "") -> str:
+    """BTC/WBTC-family collateral lending markets on Aave V3 and Morpho Blue
+    (first-party protocol APIs): per-market supply/borrow/utilization/LTV with
+    totals across active markets. Price outliers excluded from totals.
+    Optional protocol filter (aave-v3 / morpho-blue). Top 20 markets by supply;
+    full feed at /api/v1/btc_lending.json."""
+    d = _get("btc_lending.json")
+    q = (protocol or "").lower()
+    mk = [m for m in (d.get("markets") or [])
+          if not m.get("excluded_from_totals")
+          and ((m.get("supply_usd") or 0) > 0 or (m.get("borrow_usd") or 0) > 0)
+          and (not q or q in (m.get("protocol") or "").lower())]
+    mk.sort(key=lambda m: -(m.get("supply_usd") or 0))
+    return json.dumps({"generated": d.get("generated"), "counts": d.get("counts"),
+                       "totals_usd": d.get("totals_usd"),
+                       "markets_shown": min(20, len(mk)),
+                       "markets_total_active": len(mk), "markets": mk[:20],
+                       "note": "active markets only (supply or borrow > 0); top 20 by "
+                               "supply; price outliers excluded; full feed at "
+                               "/api/v1/btc_lending.json"})
+
+
+@mcp.tool()
+def get_issuance_radar(outcome: str = "", limit: int = 200) -> str:
+    """Pre-issuance radar (I1): deployment-stage signals — new pool/tranche
+    entities first seen in the Centrifuge protocol subgraph (a deployment fact,
+    days before public listing), each with an append-only first-seen date;
+    self-scored listing ledger with lead days; plus the official issuance
+    calendar (Tokenised MAS bills, future-dated). Not a prediction — coverage
+    limits stated openly. outcome filter: watching | listed | all. Full feed at
+    /api/v1/issuance_radar.json."""
+    d = _get("issuance_radar.json")
+    oc = (outcome or "").lower()
+    try:
+        lim = max(1, min(int(limit), 1000))
+    except Exception:
+        lim = 200
+    led = d.get("ledger") or {}
+    ents = (d.get("watchlist") or []) + (led.get("listed") or [])
+    if oc in ("watching", "listed"):
+        ents = [r for r in ents if r.get("outcome") == oc]
+    return json.dumps({"generated": d.get("generated"),
+                       "coverage": d.get("coverage"),
+                       "calendar_future_dated": (d.get("calendar") or [])[:50],
+                       "entities": ents[:lim],
+                       "ledger_lead_days": led.get("lead_days"),
+                       "note": "deployment-stage signals, not prediction — append-only "
+                               "first_seen dates; listing ledger self-scored with lead "
+                               "days; full feed at /api/v1/issuance_radar.json"})
+
+
 if __name__ == "__main__":
     mcp.run()

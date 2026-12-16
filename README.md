@@ -158,7 +158,7 @@ publish.
 
 ## MCP server (for AI agents)
 
-**Two ways to connect — same 8 tools, same daily snapshots:**
+**Two ways to connect — same core tools, same daily snapshots:**
 
 **1. Remote endpoint (no install, recommended):** `POST https://duewall.com/mcp`
 — key-less read-only JSON-RPC (protocol 2025-06-18), CORS-enabled. In Claude
@@ -184,14 +184,18 @@ Claude Desktop config (claude_desktop_config.json):
       }
     }
 
-Tools: `get_dli`, `get_dcr`, `get_events`, `get_upcoming_maturities`,
-`get_terms`, `get_pools`, `get_verification`, `get_verification_log`,
-`get_allowlist`, `get_flows`.
+Tools (local stdio): `get_dli`, `get_dcr`, `get_events`,
+`get_upcoming_maturities`, `get_terms`, `get_pools`, `get_verification`,
+`get_allowlist`, `get_flows`, `get_btc_lending`, `get_issuance_radar`.
 
-Tools: `get_dli` (index), `get_dcr` (SSR rate), `get_events` (filterable, newest
+Tool guide: `get_dli` (index), `get_dcr` (SSR rate), `get_events` (filterable, newest
 first), `get_upcoming_maturities(days)` (the forward-looking liability layer),
 `get_terms` (human-verified liquidity terms), `get_pools` (TVL/APY snapshot),
-`get_flows` (daily NET capital flows per fund — conservation-exact).
+`get_flows` (daily NET capital flows per fund — conservation-exact),
+`get_btc_lending(protocol)` (BTC collateral markets on Aave V3 + Morpho Blue),
+`get_issuance_radar(outcome, limit)` (pre-issuance deployment signals + official
+issuance calendar). The remote endpoint additionally serves `get_verification_log`
+and `get_payment_info` (machine-payable deep data).
 
 Same rules as the site: CC-BY data, per-record source links, grade A = human-verified,
 B = machine-collected, M = mixed, honest dashes where the chain does not answer.
