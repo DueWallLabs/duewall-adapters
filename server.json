@@ -3,7 +3,7 @@
   "name": "io.github.DueWallLabs/duewall-adapters",
   "title": "DueWall — Tokenized Credit Data",
   "description": "Read-only MCP server for DueWall: DLI, DCR, maturities, flows, verify, BTC lending, radar.",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "websiteUrl": "https://duewall.com",
   "icons": [
     {

@@ -35,6 +35,29 @@ def _get(path):
         return json.load(r)
 
 
+_citation_cache = {}
+
+
+def _citation(key):
+    """Standard citation embedded with every data consumption (build 0.3.9):
+    preferred_citation + license + machine-readable record URL. BibTeX lives in
+    citation.json / the remote MCP server's full payloads. Fails silent — never
+    blocks the data itself."""
+    if "c" not in _citation_cache:
+        try:
+            _citation_cache["c"] = _get("citation.json")
+        except Exception:
+            _citation_cache["c"] = {}
+    c = _citation_cache["c"] or {}
+    e = c.get(key) or {}
+    out = {}
+    if e.get("preferred_citation"):
+        out["preferred_citation"] = e["preferred_citation"]
+        out["license"] = c.get("license")
+        out["machine_readable"] = API + "/citation.json"
+    return out
+
+
 @mcp.tool()
 def get_dli() -> str:
     """DueWall Lending Index (DLI) - equal-weight tokenized-credit index, daily,
@@ -43,13 +66,17 @@ def get_dli() -> str:
     vals = d.get("values") or []
     if not vals:
         return "no DLI values"
-    return json.dumps({
+    out = {
         "latest_date": vals[-1][0], "dli": vals[-1][1],
         "previous": vals[-2][1] if len(vals) >= 2 else None,
         "inception": d.get("inception"), "base": d.get("base"),
         "methodology_version": d.get("methodology_version"),
         "rules_hash": d.get("rules_hash"), "points": len(vals),
-    })
+    }
+    c = _citation("dli")
+    if c:
+        out["cite"] = c
+    return json.dumps(out)
 
 
 @mcp.tool()
@@ -59,9 +86,13 @@ def get_dcr() -> str:
     vals = [v for v in d.get("values", []) if v[2] is not None]
     if not vals:
         return "no DCR values"
-    return json.dumps({"index": d.get("index"), "category": d.get("category"),
-                       "latest_date": vals[-1][0], "rate_pct": vals[-1][2],
-                       "rules_hash": d.get("rules_hash"), "points": len(vals)})
+    out = {"index": d.get("index"), "category": d.get("category"),
+           "latest_date": vals[-1][0], "rate_pct": vals[-1][2],
+           "rules_hash": d.get("rules_hash"), "points": len(vals)}
+    c = _citation("dcr")
+    if c:
+        out["cite"] = c
+    return json.dumps(out)
 
 
 @mcp.tool()
