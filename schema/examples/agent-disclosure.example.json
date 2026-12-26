@@ -1,10 +1,11 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "agent": {
     "name": "Example Allocation Agent",
     "url": "https://example-agent.example",
     "operator": "Example Ops Ltd",
-    "contact": "ops@example-agent.example"
+    "contact": "ops@example-agent.example",
+    "asset_classes": ["credit", "multi"]
   },
   "axis_structure": {
     "data_sources_declared": true,

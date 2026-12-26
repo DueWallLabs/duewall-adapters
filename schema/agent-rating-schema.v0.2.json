@@ -1,0 +1,157 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://duewall.com/agents/schema.json",
+ "title": "DueWall Allocation-Agent Rating Disclosure Schema v0.2",
+ "description": "Three-axis self-disclosure schema for allocation agents: structure (data-source verifiability, custody, permissions) x behavior (consistency, public execution log) x performance (backward-looking measured, data-gated). v0.2 adds asset_classes (self-declared asset-class focus, used to group the shelf — never a scoring bonus). Ratings derived from disclosures are free, never sold; forward-looking performance claims are out of scope. v0.1 disclosures remain valid.",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "agent"
+ ],
+ "properties": {
+  "schema_version": {
+   "enum": [
+    "0.1",
+    "0.2"
+   ]
+  },
+  "agent": {
+   "type": "object",
+   "required": [
+    "name",
+    "url"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "operator": {
+     "type": "string"
+    },
+    "contact": {
+     "type": "string"
+    },
+    "asset_classes": {
+     "type": "array",
+     "maxItems": 3,
+     "items": {
+      "enum": [
+       "credit",
+       "treasury",
+       "money-market",
+       "equity",
+       "commodity",
+       "crypto",
+       "multi"
+      ]
+     },
+     "description": "Self-declared asset-class focus (v0.2). Grouping dimension only — declaring a class never adds score; undeclared = unclassified on the shelf."
+    }
+   }
+  },
+  "axis_structure": {
+   "type": "object",
+   "properties": {
+    "data_sources_declared": {
+     "type": "boolean"
+    },
+    "data_source_urls": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uri"
+     }
+    },
+    "custody_model": {
+     "type": "string",
+     "enum": [
+      "non-custodial",
+      "custodial-third-party",
+      "self-custodial",
+      "mixed",
+      "undeclared"
+     ]
+    },
+    "permissions_disclosed": {
+     "type": "boolean"
+    },
+    "execution_scope": {
+     "type": "string",
+     "enum": [
+      "advisory-only",
+      "auto-execute",
+      "hybrid",
+      "undeclared"
+     ]
+    }
+   }
+  },
+  "axis_behavior": {
+   "type": "object",
+   "properties": {
+    "public_execution_log_url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "log_since": {
+     "type": "string"
+    },
+    "consistency_checks_published": {
+     "type": "boolean"
+    },
+    "incident_disclosures": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "axis_performance": {
+   "type": "object",
+   "properties": {
+    "track_record_source": {
+     "type": "string",
+     "enum": [
+      "on-chain-verified",
+      "self-reported",
+      "none",
+      "undeclared"
+     ]
+    },
+    "third_party_verification": {
+     "type": "string"
+    },
+    "realized_returns_published": {
+     "type": "boolean"
+    },
+    "forecast_claims": {
+     "type": "boolean",
+     "description": "true = the agent advertises expected returns; this is a red flag, never a plus"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "attestation": {
+   "type": "object",
+   "properties": {
+    "rated_by": {
+     "const": "duewall.com"
+    },
+    "rules_hash": {
+     "type": "string"
+    },
+    "date": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "additionalProperties": false
+}
