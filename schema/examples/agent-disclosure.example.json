@@ -1,0 +1,29 @@
+{
+  "schema_version": "0.1",
+  "agent": {
+    "name": "Example Allocation Agent",
+    "url": "https://example-agent.example",
+    "operator": "Example Ops Ltd",
+    "contact": "ops@example-agent.example"
+  },
+  "axis_structure": {
+    "data_sources_declared": true,
+    "data_source_urls": ["https://duewall.com/api/v1/yields.json"],
+    "custody_model": "non-custodial",
+    "permissions_disclosed": true,
+    "execution_scope": "advisory-only"
+  },
+  "axis_behavior": {
+    "public_execution_log_url": "https://example-agent.example/log",
+    "log_since": "2026-06-01",
+    "consistency_checks_published": true,
+    "incident_disclosures": []
+  },
+  "axis_performance": {
+    "track_record_source": "on-chain-verified",
+    "third_party_verification": "DueWall claim-vs-observed",
+    "realized_returns_published": true,
+    "forecast_claims": false,
+    "note": "backward-looking realized returns only; no expected-return claims"
+  }
+}
